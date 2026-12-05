@@ -1,0 +1,106 @@
+{
+ "built": "2026-12-05T16:41:51.561Z",
+ "note": "xStocks on Solana with a matching Hyperliquid trade.xyz perp. Liquidity and executable cost are measured live in the app.",
+ "tokens": [
+  {
+   "symbol": "NVDAx",
+   "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "perp": "NVDA"
+  },
+  {
+   "symbol": "QQQx",
+   "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+   "perp": "XYZ100"
+  },
+  {
+   "symbol": "CRCLx",
+   "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "perp": "CRCL"
+  },
+  {
+   "symbol": "TSLAx",
+   "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "perp": "TSLA"
+  },
+  {
+   "symbol": "SPYx",
+   "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+   "perp": "SP500"
+  },
+  {
+   "symbol": "SPCXx",
+   "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+   "perp": "SPCX"
+  },
+  {
+   "symbol": "GOOGLx",
+   "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+   "perp": "GOOGL"
+  },
+  {
+   "symbol": "HOODx",
+   "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+   "perp": "HOOD"
+  },
+  {
+   "symbol": "METAx",
+   "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+   "perp": "META"
+  },
+  {
+   "symbol": "COINx",
+   "mint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
+   "perp": "COIN"
+  },
+  {
+   "symbol": "GLDx",
+   "mint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+   "perp": "GOLD"
+  },
+  {
+   "symbol": "AMZNx",
+   "mint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg",
+   "perp": "AMZN"
+  },
+  {
+   "symbol": "MSFTx",
+   "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+   "perp": "MSFT"
+  },
+  {
+   "symbol": "GMEx",
+   "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+   "perp": "GME"
+  },
+  {
+   "symbol": "AAPLx",
+   "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+   "perp": "AAPL"
+  },
+  {
+   "symbol": "AVGOx",
+   "mint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
+   "perp": "AVGO"
+  },
+  {
+   "symbol": "MSTRx",
+   "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+   "perp": "MSTR"
+  },
+  {
+   "symbol": "STRCx",
+   "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+   "perp": "STRC"
+  },
+  {
+   "symbol": "INTCx",
+   "mint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
+   "perp": "INTC"
+  },
+  {
+   "symbol": "TSMx",
+   "mint": "XsafvsGtzFqqHgTnA3aPC83EAMkacU5mcGtcSayhpVV",
+   "perp": "TSM"
+  }
+ ]
+}
