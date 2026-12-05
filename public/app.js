@@ -1,5 +1,5 @@
 // xFair UI. All data comes straight from public APIs in the browser (Hyperliquid + Jupiter); no server, no keys.
-import { loadUniverse, hourly, baseline, snapshot, executable, history, marketState, USDC, SIGNAL } from './xfair.js';
+import { loadUniverse, hourly, baseline, snapshot, executable, history, marketState, USDC, SIGNAL, nextOpen, reversion, expectedValue, maxProfitableSize, hedge, rthCandle, et } from './xfair.js';
 
 const $ = (s) => document.querySelector(s);
 const pct = (x, d = 2) => (x == null || Number.isNaN(x) ? '–' : `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(d)}%`);
@@ -22,6 +22,7 @@ async function boot() {
     $('#boardInfo').textContent = 'fair = perp mark × the token’s usual token/perp ratio (median of the last 30 market hours)';
   }
   await refresh(); setInterval(refresh, 30_000);
+  (async () => { for (const t of tokens) { if (!hist[t.mint]) { try { hist[t.mint] = await hourly(t); } catch {} } } renderBoard(); })();
   const first = new URLSearchParams(location.search).get('t'); select(tokens.find((t) => t.symbol.toLowerCase() === (first || '').toLowerCase()) || null, false);
 }
 
@@ -39,6 +40,11 @@ async function refresh() {
   $('#hN').textContent = rows.length; $('#hSig').textContent = snap.rows.filter((r) => r.signal === 'cheap' || r.signal === 'rich').length; $('#hUpd').textContent = new Date(snap.at).toLocaleTimeString();
   renderBoard(); if (sel) renderDetailHead(); checkAlerts();
 }
+/** Perp close at the last regular-session close (the 15:00-16:00 ET candle). */
+// fair value (token units ~ stock units) vs the last regular-session stock price: the move the perps price in for the open
+function impliedOpen(r) { return r.fair && r.stockLast ? r.fair / r.stockLast - 1 : null; }
+/** Hours since the last regular-session close (16:00 ET), i.e. how long the stock price has been frozen. */
+function hoursSinceClose() { let t = Math.floor(Date.now() / 60e3) * 60e3; for (let i = 0; i < 10 * 1440; i++, t -= 60e3) { const e = et(t); if (e.hour === 16 && e.minute === 0 && rthCandle(t - 3600e3)) return (Date.now() - t) / 3600e3; } return null; }
 function dot(r) { const w = Math.min(50, Math.abs(r.dev ?? 0) / 0.03 * 50); return `<span class="devbar"><i style="${(r.dev ?? 0) < 0 ? `right:50%;width:${w}%;background:var(--cheap)` : `left:50%;width:${w}%;background:var(--rich)`}"></i></span>`; }
 function renderBoard() {
   const rows = snap.rows.slice().sort((a, b) => (b.liquidity || 0) - (a.liquidity || 0));
@@ -47,6 +53,7 @@ function renderBoard() {
     <td class="r">$${px(r.price)}</td><td class="r">$${px(r.fair)}</td>
     <td class="r ${r.dev < 0 ? 'cheap' : 'rich'}">${pct(r.dev)} ${dot(r)}</td>
     <td>${r.signal ? `<span class="sig ${r.signal}" title="${r.signal === 'thin' ? 'deviation ≥1.5% but liquidity under $100k: costs would eat it' : ''}">${r.signal === 'thin' ? 'thin pool' : r.signal}</span>` : ''}</td>
+    <td class="r ${(impliedOpen(r) ?? 0) < 0 ? 'rich' : 'cheap'}">${snap.market.state === 'closed' ? pct(impliedOpen(r)) : '–'}</td>
     <td class="r">${r.funding == null ? '–' : pct(r.funding, 4)}</td><td class="r">${money(r.liquidity)}</td>
     <td class="r"><button class="ghost">Open</button></td></tr>`).join('');
   $('#rows').querySelectorAll('tr').forEach((tr) => tr.onclick = () => select(tokens.find((t) => t.mint === tr.dataset.m)));
@@ -88,10 +95,34 @@ async function requote() {
     $('#execBox').innerHTML = `<span>Buy price for ${usd} USDC</span><b>$${px(e.buyPx)}</b><span>vs fair</span><b class="${bd < 0 ? 'cheap' : 'rich'}">${pct(bd)}</b>
       <span>Sell price</span><b>$${px(e.sellPx)}</b><span>vs fair</span><b class="${sd < 0 ? 'cheap' : 'rich'}">${pct(sd)}</b>
       <span>Round-trip cost</span><b class="${e.roundTrip > 0.006 ? 'warnc' : ''}">${pct(e.roundTrip)}</b><span>Route</span><b>${e.route || '–'}</b>`;
-    setBuy();
+    setBuy(); renderQuant();
   } catch (err) { $('#execBox').innerHTML = `<span class="neg">${err.message}</span>`; }
 }
 $('#requote').onclick = requote; $('#size').onchange = requote;
+
+// ---------- quant view ----------
+function renderQuant(extra = '') {
+  const r = snap?.rows.find((x) => x.mint === sel?.mint); if (!r) return; const e = sel._exec;
+  const h = hist[sel.mint] ? history(hist[sel.mint], 25) : []; const rv = reversion(h);
+  const hto = (nextOpen() - Date.now()) / 3600e3; const mkt = snap.market.state;
+  const devExec = e && r.fair ? e.buyPx / r.fair - 1 : r.dev;
+  const ev = expectedValue({ dev: devExec, roundTrip: e?.roundTrip, halfLifeH: rv?.halfLifeH, hoursToOpen: mkt === 'closed' ? hto : 0.5 });
+  const io = impliedOpen(r); const age = mkt === 'closed' ? hoursSinceClose() : 0; const hg = hedge({ fundingPerHour: r.funding, hoursToOpen: hto });
+  const cell = (k, v, sub, c = '') => `<div><span>${k}</span><b class="${c}">${v}</b><i>${sub}</i></div>`;
+  $('#quantBox').innerHTML =
+    cell('Half-life of a gap', rv ? (rv.halfLifeH === Infinity ? 'no reversion' : rv.halfLifeH < 1 ? `${Math.round(rv.halfLifeH * 60)} min` : `${rv.halfLifeH.toFixed(1)} h`) : '–', rv ? `φ = ${rv.phi.toFixed(2)} · ${rv.n} closed-hour pairs` : 'not enough closed-hour data') +
+    cell('Expected value now', ev ? pct(ev.ev) : '–', ev ? `closes ${pct(ev.expectedReversion)} of a ${pct(devExec)} gap, minus ${pct(e?.roundTrip)} round trip` : 'needs a quote and a half-life', ev ? (ev.ev > 0 ? 'cheap' : 'rich') : '') +
+    cell('Perps imply for the open', mkt === 'closed' ? pct(io) : 'market open', mkt === 'closed' ? `fair value vs the last ${sel.symbol.replace(/x$/, '')} price $${px(r.stockLast)} · opens in ${hto.toFixed(1)} h` : 'live stock price trades now', (io ?? 0) < 0 ? 'rich' : 'cheap') +
+    cell('Stock price frozen for', mkt === 'closed' && age != null ? `${age.toFixed(1)} h` : 'live', mkt === 'closed' ? `a close-based oracle still says $${px(r.stockLast)}; the perps say ${pct(io)}` : 'regular session: the stock trades') +
+    cell('Hedged version', hg ? pct(hg.fundingToOpen, 3) : '–', 'buy token + short the same notional of the perp: funding until the open (positive = paid to you)') +
+    cell('Round trip at your size', e ? pct(e.roundTrip) : '–', e ? `${e.usd} USDC via ${e.route || 'Jupiter'}` : '') + extra;
+}
+$('#maxBtn').onclick = async () => {
+  const r = snap?.rows.find((x) => x.mint === sel?.mint); if (!r?.fair) return; $('#maxBtn').disabled = true; $('#maxBtn').textContent = 'probing quotes…';
+  try { const m = await maxProfitableSize(sel, r.fair);
+    renderQuant(`<div><span>Max profitable size</span><b class="${m.best ? 'cheap' : ''}">${m.best ? `$${m.best.toLocaleString()}` : 'none now'}</b><i>${m.pts.map((q) => `$${q.usd}: ${pct(q.gain)}`).join(' · ')}</i></div>`);
+  } finally { $('#maxBtn').disabled = false; $('#maxBtn').textContent = 'Find max profitable size'; }
+};
 
 // ---------- wallet + buy ----------
 const provider = () => window.phantom?.solana || (window.solana?.isPhantom ? window.solana : null);

@@ -36,7 +36,7 @@
   <section id="board">
     <div class="sechead"><h2>Live board</h2><p class="muted small" id="boardInfo">fair = perp mark × the token's usual token/perp ratio (median of the last 30 market hours)</p></div>
     <div class="tablewrap"><table class="board"><thead><tr>
-      <th>Token</th><th class="r">Price · Jupiter</th><th class="r">Fair · from perp</th><th class="r">Deviation</th><th></th><th class="r">Perp funding/h</th><th class="r">Liquidity</th><th></th>
+      <th>Token</th><th class="r">Price · Jupiter</th><th class="r">Fair · from perp</th><th class="r">Deviation</th><th></th><th class="r" title="Perp mark vs the last stock print: what the perps imply for the next open">Implied open</th><th class="r">Perp funding/h</th><th class="r">Liquidity</th><th></th>
     </tr></thead><tbody id="rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody></table></div>
   </section>
 
@@ -51,6 +51,11 @@
         <button id="buyBtn" class="primary wide" disabled>Connect Phantom to buy</button>
         <p class="muted small">xFair never holds funds. A buy is a normal Jupiter swap that you sign in Phantom. There is no automatic exit.</p>
       </div>
+    </div>
+    <div class="card quant">
+      <div class="qhead"><p class="lbl">Quant view · what the gap is worth</p><button id="maxBtn" class="ghost">Find max profitable size</button></div>
+      <div id="quantBox" class="qgrid"><span class="muted">Open a token…</span></div>
+      <p class="muted small">Half-life: AR(1) fit of the hourly deviation over closed-market hours of the last 25 days (dev<sub>t+1</sub> = a + φ·dev<sub>t</sub>, half-life = ln 0.5 / ln φ). Expected value: the share of today's deviation that this half-life closes before the next open, minus the real round trip at your size. Max size: probes real Jupiter quotes at growing sizes until price impact eats the gap.</p>
     </div>
   </section>
 

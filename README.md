@@ -32,6 +32,19 @@ A token is flagged **cheap** or **rich** only when all of these hold:
 
 Thinner pools are labelled *thin pool*, because trading costs would eat the gap.
 
+## Quant view: what a gap is actually worth
+
+For any token, xFair shows six numbers:
+
+| Number | What it is |
+|---|---|
+| **Half-life of a gap** | AR(1) fit of the hourly deviation over closed-market hours of the last 25 days: dev(t+1) = a + φ·dev(t), half-life = ln 0.5 / ln φ. Typical result: 20–60 minutes. |
+| **Expected value now** | The share of today's executable deviation that this half-life closes before the next open, minus the real round trip at your size. |
+| **Max profitable size** | Real Jupiter quotes are probed at growing sizes until price impact eats the gap. Example: on a thin pool, a "−2.4% cheap" token costs 37% to round-trip at $500, and xFair says so. |
+| **Perps imply for the open** | Fair value vs the last regular-session stock price: the move the market is already pricing in for Monday. |
+| **Stock price frozen for** | Hours since the close. This is what a close-based oracle would still report. |
+| **Hedged version** | Buy the token and short the same notional of the perp. The column shows the perp funding you pay or receive until the open, because weekend funding on stock perps is often positive for shorts. |
+
 ## Does the gap close? Honest research
 
 We tested this on 19 xStocks from May to Dec 2026.
