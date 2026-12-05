@@ -61,7 +61,7 @@ function renderBoard() {
 
 // ---------- token detail ----------
 async function select(t, scroll = true) {
-  if (!t) return; sel = t; $('#detail').hidden = false; renderBoard(); renderDetailHead();
+  if (!t) return; sel = t; $('#detail').hidden = false; $('#quantBox').innerHTML = '<span class="muted">computing…</span>'; renderBoard(); renderDetailHead();
   if (scroll) $('#detail').scrollIntoView({ behavior: 'smooth' });
   history_: { if (!hist[t.mint]) { try { hist[t.mint] = await hourly(t); } catch { break history_; } } drawChart(t); }
   requote();
