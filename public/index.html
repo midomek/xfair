@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xFair — a 24/7 fair price for tokenized stocks on Solana</title>
+<meta name="description" content="When Wall Street closes, tokenized stocks keep trading on Solana with no reliable reference price. xFair derives a live fair value from Hyperliquid stock perps and shows where tokens trade cheap or rich — with real executable quotes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="logo" href="#"><span class="mark">x</span>Fair</a>
+  <nav class="nav"><a href="#board">Board</a><a href="#detail">Token</a><a href="#research">Research</a><a href="#api">API</a></nav>
+  <span id="market" class="chip"><i></i><span>…</span></span>
+  <button id="alerts" class="ghost" title="Browser notification when a token trades ≥1.5% away from fair while the market is closed">🔔 Alerts off</button>
+  <button id="connect" class="primary">Connect Phantom</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="kicker">Tokenized stocks on Solana · Hyperliquid stock perps</p>
+      <h1>The stock market sleeps.<br><span>Its perp doesn't.</span></h1>
+      <p class="lead">From Friday 4 pm to Monday 9:30 am, tokens like NVDAx and TSLAx keep trading on Solana with no reliable reference price: oracles freeze at the last close, and pools are thin. Hyperliquid's stock perps trade all weekend. <b>xFair</b> turns them into a live <b>fair value</b> for every token, shows where it trades <span class="cheap">cheap</span> or <span class="rich">rich</span>, and checks it against a real executable quote.</p>
+    </div>
+    <div class="herocard">
+      <p class="lbl">Largest deviation from fair right now</p>
+      <div id="heroDev" class="big">…</div>
+      <p id="heroWho" class="muted">Loading live prices…</p>
+      <div class="stats"><div><span>Tokens</span><b id="hN">–</b></div><div><span>Signals</span><b id="hSig">–</b></div><div><span>Updated</span><b id="hUpd">–</b></div></div>
+    </div>
+  </section>
+
+  <section id="board">
+    <div class="sechead"><h2>Live board</h2><p class="muted small" id="boardInfo">fair = perp mark × the token's usual token/perp ratio (median of the last 30 market hours)</p></div>
+    <div class="tablewrap"><table class="board"><thead><tr>
+      <th>Token</th><th class="r">Price · Jupiter</th><th class="r">Fair · from perp</th><th class="r">Deviation</th><th></th><th class="r">Perp funding/h</th><th class="r">Liquidity</th><th></th>
+    </tr></thead><tbody id="rows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <section id="detail" class="detail" hidden>
+    <div class="sechead"><h2 id="dTitle">Token</h2><p class="muted small" id="dSub"></p></div>
+    <div class="grid2">
+      <div class="card"><p class="lbl">Past 7 days · token vs perp-implied fair value (hourly, no look-ahead) · shaded = US market closed</p><div class="cv"><canvas id="chart"></canvas></div><p class="muted small" id="dStat"></p></div>
+      <div class="card exec">
+        <p class="lbl">Executable now (real Jupiter quotes)</p>
+        <div class="sizer"><label>Size <input id="size" type="number" min="10" max="5000" step="10" value="500"> USDC</label><button id="requote" class="ghost">Re-quote</button></div>
+        <div id="execBox" class="kv"><span class="muted">–</span></div>
+        <button id="buyBtn" class="primary wide" disabled>Connect Phantom to buy</button>
+        <p class="muted small">xFair never holds funds. A buy is a normal Jupiter swap that you sign in Phantom. There is no automatic exit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="research">
+    <div class="sechead"><h2>Does the gap close? Honest research</h2><p class="muted small">From our own study of 19 xStocks, May–Dec 2026, pre-registered and checked out of sample</p></div>
+    <div id="research-cards" class="cards4"></div>
+    <div class="card notes" id="researchNotes"></div>
+  </section>
+
+  <section id="api">
+    <div class="sechead"><h2>Use the fair value in your own app</h2><p class="muted small">No keys, no server: the same module this page runs on</p></div>
+    <div class="grid2">
+      <pre class="code"><code>import { loadUniverse, hourly, baseline, snapshot }
+  from 'https://midomek.github.io/xfair/xfair.js';
+
+const tokens = await loadUniverse('https://midomek.github.io/xfair/universe.json');
+const bases = {};
+for (const t of tokens) bases[t.mint] = baseline(await hourly(t));
+const s = await snapshot(tokens, bases);
+// s.rows: { symbol, price, fair, dev, signal, perpMark, funding, liquidity, … }</code></pre>
+      <div class="card"><p class="lbl">Why this matters for builders</p>
+        <ul class="ticks">
+          <li><b>Lenders and perps</b> that accept xStocks as collateral can mark them off-hours instead of trusting a frozen close.</li>
+          <li><b>Market makers and arbitrage bots</b> get a 24/7 reference to quote around.</li>
+          <li><b>Traders</b> see the real executable price, not just a chart print.</li>
+        </ul>
+        <button id="dump" class="ghost">Download the current snapshot (JSON)</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot"><span>Data: Hyperliquid trade.xyz perps, Jupiter price, quote and chart APIs. Prices are indicative; research tool, not financial advice.</span><span><a href="https://github.com/midomek/xfair" target="_blank" rel="noopener">GitHub</a></span></footer>
+
+<div id="modal" class="modal" hidden><div class="mbox"><div class="mhead"><b id="mtitle"></b><button id="mx" class="ghost">✕</button></div><div id="mbody"></div><div class="mfoot"><button id="mcancel" class="ghost">Cancel</button><button id="mconfirm" class="primary">Confirm in Phantom</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

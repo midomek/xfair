@@ -1,0 +1,17 @@
+{
+ "summary": "When an xStock trades at least 1.5% below its perp-implied fair value while the US market is closed, it tends to converge by the first hour of the next session. The edge is real but thin, mostly on weekends, and it decays within minutes.",
+ "cards": [
+  { "label": "Token converges to the perp", "value": "+1.2 to +1.5%", "note": "token minus perp, from the signal to 1 hour after the next open (hedged, both test periods)" },
+  { "label": "Net per trade after 0.6% cost", "value": "+0.95 to +1.33%", "note": "hourly rule, AVGOx/INTCx/STRCx excluded; test periods n=25 and n=33" },
+  { "label": "Random entry, same hours", "value": "−0.5%", "note": "control: buying at a random closed-market hour and selling at the same exit" },
+  { "label": "How fast it fades", "value": "minutes", "note": "+0.93% at the signal, +0.51% 5 min later, ~0 after 30 min; entering 1 hour late loses" }
+ ],
+ "notes": [
+  "<b>Method:</b> rule fixed before testing (deviation ≤ −1.5% at an off-hours hourly close, exit 1 hour after the next open); data split by time into a discovery period and two later test periods; costs included; random-entry control. Variants were chosen on the discovery period only.",
+  "<b>Where it fails:</b> weeknights (no edge), quick 30–60 min exits, Base (Coinbase) stock tokens (no real deviations), Backpack tokens (cheap ones converge but cost more than the edge), resting limit orders (filled on the worst dips).",
+  "<b>Data traps we found:</b> GeckoTerminal's USD-converted pool prices carry ±0.6% conversion noise and occasional fake 5% dips; Jupiter's 1-minute data shows a fake ~10% Friday-evening dip in STRCx every week. xFair therefore uses Jupiter quotes and prices, and excludes STRCx/AVGOx/INTCx from signals.",
+  "<b>Getting smaller:</b> signals fell from ~14 a week (May–Aug 2026) to ~3 a week now as pools deepened. A live paper trade log started on 5 Dec 2026; treat the numbers as a probe, not a promise.",
+  "<b>Costs matter:</b> a real $500 round trip costs 0.02–0.3% on the largest tokens but 0.5–2% on thin ones. Always check the executable quote, not the chart."
+ ],
+ "excludeFromSignals": ["STRCx", "AVGOx", "INTCx"]
+}
