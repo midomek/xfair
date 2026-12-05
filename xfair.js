@@ -69,7 +69,7 @@ export async function snapshot(tokens, bases) {
     const p = px[t.mint], c = ctx[t.perp], b = bases[t.mint];
     const price = p?.usdPrice ?? null, fair = c && b ? c.mark * b : null, dev = price && fair ? price / fair - 1 : null;
     const signal = m.state === 'closed' && dev != null ? (dev <= -SIGNAL ? 'cheap' : dev >= SIGNAL ? 'rich' : null) : null;
-    return { ...t, price, liquidity: p?.liquidity ?? null, stockLast: p?.stockData?.price ?? null, perpMark: c?.mark ?? null, perpOracle: c?.oracle ?? null, funding: c?.funding ?? null, perpVol24h: c?.vol24h ?? null, base: b ?? null, fair, dev, signal };
+    return { ...t, price, liquidity: p?.liquidity ?? null, stockLast: p?.stockData?.price ?? null, stockUpdatedAt: p?.stockData?.updatedAt ? Date.parse(p.stockData.updatedAt) : null, perpMark: c?.mark ?? null, perpOracle: c?.oracle ?? null, funding: c?.funding ?? null, perpVol24h: c?.vol24h ?? null, base: b ?? null, fair, dev, signal };
   }) };
 }
 /** Executable prices for a size in USDC: real Jupiter buy and sell quotes, and the round-trip cost. */
@@ -85,4 +85,47 @@ export async function executable(token, usd = 500) {
 export function history(rows, days = 7) {
   const from = Date.now() - days * 86400e3;
   return rows.filter((r) => r.t >= from).map((r) => { const b = baseline(rows, r.t); return { t: r.t, token: r.token, fair: b ? r.perp * b : null, dev: b ? r.token / (r.perp * b) - 1 : null, rth: rthCandle(r.t) }; });
+}
+
+// ---------- quant layer ----------
+/** Next US regular-session open (9:30 ET) after `ms`, as a timestamp. */
+export function nextOpen(ms = Date.now()) {
+  let t = Math.ceil(ms / 60e3) * 60e3;
+  for (let i = 0; i < 6 * 24 * 60; i++, t += 60e3) { const e = et(t); if (tradingDay(e) && e.hour === 9 && e.minute === 30) return t; }
+  return null;
+}
+/** Mean reversion of the deviation during closed hours: AR(1) fit dev[t+1] = a + phi*dev[t] on consecutive closed hours.
+ *  Returns { phi, halfLifeH, n } (half-life in hours) or null. */
+export function reversion(hist) {
+  const xs = [], ys = [];
+  for (let i = 1; i < hist.length; i++) { const p = hist[i - 1], c = hist[i];
+    if (p.dev == null || c.dev == null || p.rth || c.rth || c.t - p.t !== 3600e3) continue; xs.push(p.dev); ys.push(c.dev); }
+  if (xs.length < 20) return null;
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let sxy = 0, sxx = 0; for (let i = 0; i < xs.length; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
+  const phi = sxx ? sxy / sxx : null; if (phi == null) return null;
+  const halfLifeH = phi > 0 && phi < 1 ? Math.log(0.5) / Math.log(phi) : phi <= 0 ? 0.5 : Infinity;
+  return { phi, halfLifeH, n: xs.length };
+}
+/** Expected value of buying now and selling at the next open, under the fitted reversion, after the real round trip. */
+export function expectedValue({ dev, roundTrip, halfLifeH, hoursToOpen }) {
+  if (dev == null || roundTrip == null || halfLifeH == null || hoursToOpen == null) return null;
+  const closedShare = halfLifeH === Infinity ? 0 : 1 - Math.pow(0.5, hoursToOpen / Math.max(halfLifeH, 0.1));
+  return { expectedReversion: -dev * closedShare, ev: -dev * closedShare - roundTrip, closedShare };
+}
+/** Largest order (USDC) at which the token is still cheap enough vs fair to cover the exit: probes real Jupiter quotes. */
+export async function maxProfitableSize(token, fair, sizes = [250, 500, 1000, 2500, 5000, 10000, 25000]) {
+  const pts = []; let best = 0;
+  for (const usd of sizes) {
+    let e; try { e = await executable(token, usd); } catch { break; } if (!e) break;
+    const gain = fair * (1 - e.roundTrip / 2) / e.buyPx - 1; pts.push({ usd, buyPx: e.buyPx, roundTrip: e.roundTrip, gain });
+    if (gain > 0) best = usd; else break;
+    await sleep(350);
+  }
+  return { best, pts };
+}
+/** Hedge: buy the token on Jupiter, short the same notional of the perp on Hyperliquid until the next open. */
+export function hedge({ fundingPerHour, hoursToOpen }) {
+  if (fundingPerHour == null || hoursToOpen == null) return null;
+  return { fundingToOpen: fundingPerHour * hoursToOpen }; // positive = the short receives funding
 }

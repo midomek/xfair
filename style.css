@@ -62,3 +62,7 @@ pre.code { margin: 0; background: #050810; border: 1px solid var(--line); border
 .mhead, .mfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .mfoot { margin-top: 16px; justify-content: flex-end; }
 .pos { color: var(--cheap); } .neg { color: var(--rich); } .warnc { color: var(--warn); }
 .sig.thin { background: #8a97b222; color: var(--muted); }
+.quant { margin-top: 14px; } .qhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.qgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 10px 0; } @media (max-width: 900px) { .qgrid { grid-template-columns: 1fr 1fr; } }
+.qgrid div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; } .qgrid span { display: block; font: 600 10.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.qgrid b { display: block; font: 600 20px var(--mono); margin-top: 4px; } .qgrid i { display: block; font: 12px Inter, sans-serif; color: var(--muted); font-style: normal; margin-top: 2px; }
