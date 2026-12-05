@@ -1,6 +1,6 @@
 # xFair: a 24/7 fair price for tokenized stocks on Solana
 
-**Live:** https://midomek.github.io/xfair/
+**Live:** https://midomek.github.io/xfair/ · **Demo video:** https://youtu.be/DXEPkHfu6Kg
 
 Built for the Solana Perps & Prediction Markets Hackathon, Dec 2026.
 
