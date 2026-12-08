@@ -156,6 +156,20 @@ function checkAlerts() {
   for (const r of snap.rows) if ((r.signal === 'cheap' || r.signal === 'rich') && !alerted.has(r.mint + r.signal)) { alerted.add(r.mint + r.signal); new Notification(`xFair: ${r.symbol} ${r.signal}`, { body: `${pct(r.dev)} vs perp-implied fair value ($${px(r.price)} vs $${px(r.fair)})` }); }
 }
 
+// ---------- forward paper log (exported from the server by scripts/export-paperlog.mjs) ----------
+async function renderPaper() {
+  let pl; try { pl = await (await fetch('./paperlog.json', { cache: 'no-store' })).json(); } catch { return; }
+  const pc = (x) => (x == null ? '–' : `${x >= 0 ? '+' : ''}${(x * 100).toFixed(2)}%`), s = pl.summary;
+  $('#paper-cards').innerHTML = [
+    ['Closed trades', s.closed, `${s.open} open · updated ${pl.updated.slice(0, 10)}`],
+    ['Mean net per trade', pc(s.meanNet), 'all closed trades'],
+    ['Clean trades only', pc(s.cleanMeanNet), `${s.cleanClosed} trade(s) without a data flag`],
+    ['Sample size', s.closed < 20 ? 'too small' : 'growing', 'a forward log needs months; judge it later'],
+  ].map(([l, v, n]) => `<div class="card"><p class="lbl">${l}</p><p class="v">${v}</p><p class="muted small">${n}</p></div>`).join('');
+  $('#paperTable').innerHTML = `<ul>${pl.trades.map((t) => `<li><b>${t.sym}</b> opened ${t.opened.slice(0, 16).replace('T', ' ')} UTC at ${pc(t.devAtSignal)} vs fair → ${t.net == null ? 'open' : `closed ${t.closed.slice(0, 16).replace('T', ' ')} UTC, <b>${pc(t.net)}</b> net`}${t.flagged ? ' <span class="muted">(flagged: entered before our 5% data-artifact guard existed; shown, but excluded from the clean figure)</span>' : ''}</li>`).join('')}</ul><p class="muted small">Three trades prove nothing yet. We publish every trade, including the flagged ones, so the log can be checked as it grows.</p>`;
+}
+renderPaper();
+
 // ---------- research + api ----------
 function renderResearch() {
   $('#research-cards').innerHTML = research.cards.map((c) => `<div class="card"><p class="lbl">${c.label}</p><p class="v">${c.value}</p><p class="muted small">${c.note}</p></div>`).join('');

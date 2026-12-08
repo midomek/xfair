@@ -77,6 +77,8 @@ We tested this on 19 xStocks from May to Dec 2026.
 
 So xFair uses Jupiter quotes and prices, and excludes STRCx, AVGOx and INTCx from signals.
 
+**Forward paper log:** the same rule runs on our server and every trade is published on the site (section *Paper log*, data in `public/paperlog.json`, exported with `scripts/export-paperlog.mjs`). First weekend: 3 trades, all positive (+3.19%, +1.47%, +2.48% net). Two of them are flagged because they were entered before our 5% data-artifact guard existed. Three trades prove nothing yet.
+
 Signals have also become rarer as pools deepened: from about 14 a week in summer 2026 to about 3 a week now. A forward paper-trading log started on 5 Dec 2026. Treat the edge as real but thin.
 
 ## Use it in your own app
