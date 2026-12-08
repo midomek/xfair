@@ -12,7 +12,7 @@
 <body>
 <header class="top"><div class="wrap bar">
   <a class="logo" href="#"><span class="mark">x</span>Fair</a>
-  <nav class="nav"><a href="#board">Board</a><a href="#detail">Token</a><a href="#research">Research</a><a href="#api">API</a></nav>
+  <nav class="nav"><a href="#board">Board</a><a href="#detail">Token</a><a href="#research">Research</a><a href="#paper">Paper log</a><a href="#api">API</a></nav>
   <span id="market" class="chip"><i></i><span>…</span></span>
   <button id="alerts" class="ghost" title="Browser notification when a token trades ≥1.5% away from fair while the market is closed">🔔 Alerts off</button>
   <button id="connect" class="primary">Connect Phantom</button>
@@ -63,6 +63,12 @@
     <div class="sechead"><h2>Does the gap close? Honest research</h2><p class="muted small">From our own study of 19 xStocks, May–Dec 2026, pre-registered and checked out of sample</p></div>
     <div id="research-cards" class="cards4"></div>
     <div class="card notes" id="researchNotes"></div>
+  </section>
+
+  <section id="paper">
+    <div class="sechead"><h2>Forward paper log</h2><p class="muted small">The same rule, running live on our server since 5 Dec 2026. Paper only: $500 per trade, real Jupiter quotes at entry and exit, net of the round trip.</p></div>
+    <div id="paper-cards" class="cards4"></div>
+    <div class="card notes" id="paperTable"></div>
   </section>
 
   <section id="api">

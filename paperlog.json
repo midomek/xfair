@@ -1,0 +1,43 @@
+{
+ "updated": "2026-12-08T17:05:19.999Z",
+ "sizeUsd": 500,
+ "trades": [
+  {
+   "sym": "GOOGLX",
+   "opened": "2026-12-05T14:04:01.601Z",
+   "closed": "2026-12-07T16:14:57.322Z",
+   "devAtSignal": -0.0626,
+   "net": 0.0319,
+   "weekend": true,
+   "flagged": true
+  },
+  {
+   "sym": "AMZNX",
+   "opened": "2026-12-05T14:08:21.695Z",
+   "closed": "2026-12-07T16:15:22.642Z",
+   "devAtSignal": -0.0523,
+   "net": 0.0147,
+   "weekend": true,
+   "flagged": true
+  },
+  {
+   "sym": "HOODX",
+   "opened": "2026-12-05T20:04:48.062Z",
+   "closed": "2026-12-07T16:15:47.926Z",
+   "devAtSignal": -0.0189,
+   "net": 0.0248,
+   "weekend": true,
+   "flagged": false
+  }
+ ],
+ "summary": {
+  "closed": 3,
+  "meanNet": 0.023799999999999998,
+  "cleanClosed": 1,
+  "cleanMeanNet": 0.0248,
+  "open": 0
+ },
+ "notes": [
+  "GOOGLX and AMZNX entries of 5.12 15:04/15:08 had dev -6.3%/-5.2% (beyond the 5% artifact guard added afterwards); analyse them separately"
+ ]
+}
